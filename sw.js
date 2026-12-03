@@ -1,5 +1,5 @@
 // Bump VERSION whenever you change any file, so installed copies pick up the update.
-const VERSION = 'soundhole-v1';
+const VERSION = 'soundhole-v2';
 
 const ASSETS = [
   './',
