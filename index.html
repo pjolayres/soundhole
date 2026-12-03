@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soundhole</title>
+<meta name="description" content="Guitar tuner and metronome that works offline.">
+<meta name="theme-color" content="#ecdfc6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#251711" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Soundhole">
+<link rel="preload" href="fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <section id="tuner" class="view" aria-label="Tuner">
+    <div class="bar">
+      <label class="select"><span class="sr">Tuning</span><select id="tuning"></select></label>
+      <div class="bar-end">
+        <button type="button" class="chip" id="installChip" hidden>Install</button>
+        <button type="button" class="chip" id="settingsBtn" aria-haspopup="dialog" aria-label="Settings, reference pitch">A&#8202;=&#8202;<span id="a4chip">440</span></button>
+      </div>
+    </div>
+
+    <div class="dial" id="tdial" data-state="idle">
+      <svg viewBox="0 0 320 320" aria-hidden="true" id="tsvg"></svg>
+      <div class="face">
+        <div class="note" aria-hidden="true"><span id="nl">&ndash;</span><span class="acc" id="na"></span><span class="oct" id="no"></span></div>
+        <div class="status" id="tstatus">Tuner is off</div>
+      </div>
+    </div>
+
+    <p class="freq" id="freq" aria-hidden="true">&nbsp;</p>
+    <div class="strings" id="strings" role="group" aria-label="Strings, low to high"></div>
+
+    <div class="lower">
+      <div class="seg" id="tmode" role="group" aria-label="Tuning method">
+        <button type="button" data-mode="listen" aria-pressed="true">Listen</button>
+        <button type="button" data-mode="ear" aria-pressed="false">By ear</button>
+      </div>
+      <button type="button" class="primary" id="micBtn">Start listening</button>
+      <p class="hint" id="thint"></p>
+    </div>
+    <p class="sr" id="live" aria-live="polite"></p>
+  </section>
+
+  <section id="metronome" class="view" aria-label="Metronome" hidden>
+    <div class="bar spacer" aria-hidden="true"></div>
+    <div class="dial" id="mdial">
+      <svg viewBox="0 0 320 320" aria-hidden="true" id="msvg"></svg>
+      <div class="face">
+        <div class="bpm" id="bpm">100</div>
+        <div class="status" id="tempoName">Andante</div>
+      </div>
+    </div>
+
+    <div class="tempo">
+      <button type="button" class="round" id="slower" aria-label="Slower">&minus;</button>
+      <input type="range" id="bpmRange" min="30" max="260" step="1" value="100" aria-label="Tempo in beats per minute">
+      <button type="button" class="round" id="faster" aria-label="Faster">+</button>
+    </div>
+
+    <div class="opts">
+      <div class="opt">
+        <span id="beatsLbl">Beats per bar</span>
+        <div class="stepper" role="group" aria-labelledby="beatsLbl">
+          <button type="button" id="beatsDown" aria-label="Fewer beats">&minus;</button>
+          <output id="beats">4</output>
+          <button type="button" id="beatsUp" aria-label="More beats">+</button>
+        </div>
+      </div>
+      <div class="opt">
+        <span id="subLbl">Clicks per beat</span>
+        <div class="seg icons" id="subs" role="group" aria-labelledby="subLbl"></div>
+      </div>
+      <div class="opt">
+        <span id="accLbl">Accent first beat</span>
+        <button type="button" role="switch" class="switch" id="accent" aria-checked="true" aria-labelledby="accLbl"></button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="secondary" id="tap">Tap tempo</button>
+      <button type="button" class="primary" id="playBtn">Start</button>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs" role="tablist" aria-label="Tools">
+  <button type="button" role="tab" data-view="tuner" aria-controls="tuner" aria-selected="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v5"/></svg>Tuner
+  </button>
+  <button type="button" role="tab" data-view="metronome" aria-controls="metronome" aria-selected="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6l4 17H5z"/><path d="M12 15.5l4.5-8"/></svg>Metronome
+  </button>
+</nav>
+
+<dialog id="settings" aria-labelledby="setTitle">
+  <form method="dialog">
+    <h2 id="setTitle">Settings</h2>
+    <div class="opt">
+      <span id="a4Lbl">Reference pitch</span>
+      <div class="stepper wide" role="group" aria-labelledby="a4Lbl">
+        <button type="button" id="a4Down" aria-label="Lower reference pitch">&minus;</button>
+        <output id="a4">440 Hz</output>
+        <button type="button" id="a4Up" aria-label="Raise reference pitch">+</button>
+      </div>
+    </div>
+    <p class="small">The frequency of A above middle C. Most music uses 440&nbsp;Hz; change it to match a piano or recording tuned differently.</p>
+    <button type="button" class="secondary wide" id="installBtn" hidden>Install app</button>
+    <p class="small" id="iosHint" hidden>To install on iPhone or iPad, open this page in Safari, tap Share, then Add to Home Screen.</p>
+    <p class="small" id="offline">Checking offline support&hellip;</p>
+    <button class="primary wide" value="done">Done</button>
+  </form>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
